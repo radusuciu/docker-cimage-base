@@ -1,7 +1,7 @@
-ARG R_VERSION=4.5.1
+ARG R_VERSION=4.5.3
 ARG NUM_BUILD_CORES=4
 
-FROM debian:bookworm-slim AS r-base
+FROM debian:trixie-slim AS r-base
 ARG DEBIAN_FRONTEND=noninteractive
 ARG R_VERSION
 
@@ -18,12 +18,11 @@ RUN apt-get update && \
         ca-certificates \
         curl \
         locales \
-        software-properties-common \
     && gpg --batch --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys B8F25A8A73EACF41 \
     && gpg --export --armor B8F25A8A73EACF41 | gpg --dearmor -o /usr/share/keyrings/marutter-archive-keyring.gpg \
     && echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99sandbox \
-    && echo "deb [signed-by=/usr/share/keyrings/marutter-archive-keyring.gpg] https://cloud.r-project.org/bin/linux/debian bookworm-cran40/" > /etc/apt/sources.list.d/cran.list \
-    && echo "deb-src [signed-by=/usr/share/keyrings/marutter-archive-keyring.gpg] https://cloud.r-project.org/bin/linux/debian bookworm-cran40/" >> /etc/apt/sources.list.d/cran.list
+    && echo "deb [signed-by=/usr/share/keyrings/marutter-archive-keyring.gpg] https://cloud.r-project.org/bin/linux/debian trixie-cran40/" > /etc/apt/sources.list.d/cran.list \
+    && echo "deb-src [signed-by=/usr/share/keyrings/marutter-archive-keyring.gpg] https://cloud.r-project.org/bin/linux/debian trixie-cran40/" >> /etc/apt/sources.list.d/cran.list
 
 # Configure locale
 RUN echo "en_US.UTF-8 UTF-8" > /etc/locale.gen && \
@@ -58,6 +57,7 @@ RUN apt-get update \
     libxml2 \
     libxml2-dev \
     libssl-dev \
+    libuv1-dev \
   && rm -rf /var/lib/apt/lists/*
 
 RUN <<-EOF
@@ -82,6 +82,7 @@ RUN apt-get update \
     libnetcdf-dev \
     imagemagick \
     pdftk \
+    libuv1t64 \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=cimage-deps /usr/local/lib/R/ /usr/local/lib/R/
