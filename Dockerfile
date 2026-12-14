@@ -60,8 +60,12 @@ RUN apt-get update \
     libuv1-dev \
   && rm -rf /var/lib/apt/lists/*
 
+# CRAN packages come from a dated snapshot. Bioconductor 3.22 gets no more fixes, so a later
+# CRAN release can break it: BiocParallel 1.44.0 does not compile with BH 1.93.0-1.
+ARG CRAN_SNAPSHOT=2026-12-13
 RUN <<-EOF
     echo "options(Ncpus=${NUM_BUILD_CORES})" >> /tmp/cimage_deps.R
+    echo "options(repos=c(CRAN='https://packagemanager.posit.co/cran/${CRAN_SNAPSHOT}'))" >> /tmp/cimage_deps.R
     echo "install.packages('BiocManager')" >> /tmp/cimage_deps.R
     echo "BiocManager::install(c('xcms', 'limma'), ask=FALSE, UPDATE=TRUE)" >> /tmp/cimage_deps.R
 
